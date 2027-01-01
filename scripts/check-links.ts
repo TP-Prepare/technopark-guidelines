@@ -1,25 +1,10 @@
-// Проверка относительных ссылок и якорей в Markdown (правила слагов как у GitHub).
+// Проверка относительных ссылок и якорей в Markdown по правилам GitHub
 // Использование: bun scripts/check-links.ts
-// Спека: docs/superpowers/specs/2026-10-05-rk1-auth-guidelines-design.md §7.
 import { existsSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { githubSlug } from "./slug.ts";
 
-export { githubSlug } from "./slug.ts";
-
-const EXCLUDED = ["scripts/fixtures/", "node_modules/", ".claude/", "docs/"];
-
-// README.md, CLAUDE.md в корне, rk*/**/*.md и tools/*.md (без вложенных папок). Пути с "/" на любой платформе.
-export function markdownFiles(root = "."): string[] {
-  const found = [
-    ...new Bun.Glob("{README,CLAUDE}.md").scanSync(root),
-    ...new Bun.Glob("rk*/**/*.md").scanSync(root),
-    ...new Bun.Glob("tools/*.md").scanSync(root),
-  ].map((name) => name.replaceAll("\\", "/"));
-  return [...new Set(found)].filter((name) => !EXCLUDED.some((prefix) => name.startsWith(prefix))).sort();
-}
-
-// Строки вне блоков кода (``` и ~~~) с их номерами (с 1).
+// Строки вне блоков кода (``` и ~~~) с их номерами (с 1)
 function proseLines(md: string): { text: string; line: number }[] {
   const result: { text: string; line: number }[] = [];
   let fence: string | undefined;
@@ -91,7 +76,7 @@ export async function checkLinks(
   };
   for (const file of files) {
     for (const { target, line } of extractLinks(await read(file))) {
-      // Ссылки от корня сайта (/cookie-viewer.zip) ведут в собранный сайт: их проверяет site:check.
+      // Ссылки от корня сайта проверяет site:check в собранном сайте
       if (target.startsWith("/")) continue;
       const hashAt = target.indexOf("#");
       const rawPath = hashAt === -1 ? target : target.slice(0, hashAt);
@@ -107,7 +92,7 @@ export async function checkLinks(
 }
 
 async function main(): Promise<number> {
-  const files = markdownFiles();
+  const files = ["README.md", "rk-questions/README.md"];
   const problems = await checkLinks(files, (path) => Bun.file(path).text());
   if (problems.length > 0) {
     console.error(problems.join("\n"));

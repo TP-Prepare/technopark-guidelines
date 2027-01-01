@@ -1,12 +1,11 @@
-// Проверка собранного сайта: ссылки, якоря и картинки в .vitepress/dist.
+// Проверка собранного сайта: ссылки, якоря и картинки в .vitepress/dist
 // Использование: bun scripts/check-site.ts (после bun run site:build)
-// Спека: docs/superpowers/specs/ (VitePress-сайт) §4.1.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SITE_BASE } from "../.vitepress/site.ts";
 
 const SITE_DIST = ".vitepress/dist";
-// Фиктивный origin нужен только для разбора относительных ссылок через URL.
+// Фиктивный origin нужен только для разбора относительных ссылок через URL
 const ORIGIN = "http://site.invalid";
 const SCHEME = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
@@ -35,20 +34,20 @@ function unescapeHtml(value: string): string {
   });
 }
 
-// Только атрибуты в двойных кавычках: VitePress всегда выводит их так.
-// Значения id="…" страницы (в том виде, в каком их читает браузер).
+// Только атрибуты в двойных кавычках: VitePress всегда выводит их так
+// Значения id="…" страницы в том виде, в каком их читает браузер
 function idsOf(html: string): Set<string> {
   return new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((match) => unescapeHtml(match[1] ?? "")));
 }
 
-// URL страницы под base: index.html → <base>, rk1/index.html → <base>rk1/, a.html → <base>a.
+// URL страницы под base: index.html → <base>, rk-questions/index.html → <base>rk-questions/, a.html → <base>a
 function pageUrl(page: string, base: string): string {
   if (page === "index.html") return base;
   if (page.endsWith("/index.html")) return base + page.slice(0, -"index.html".length);
   return base + page.slice(0, -".html".length);
 }
 
-// Файл в dist, на который указывает путь под base; undefined, если путь вне base.
+// Файл в dist, на который указывает путь под base; undefined, если путь вне base
 function fileOf(pathname: string, base: string): string | undefined {
   if (!pathname.startsWith(base)) return undefined;
   const rel = decode(pathname.slice(base.length));
@@ -59,12 +58,12 @@ function fileOf(pathname: string, base: string): string | undefined {
 
 type Reference = { kind: "link" | "image"; value: string };
 
-// <a href>, <link href>, <script src> — ссылки (должны существовать); <img src> — картинки.
+// <a href>, <link href>, <script src> — ссылки (должны существовать); <img src> — картинки
 function referencesOf(html: string): Reference[] {
   const refs: Reference[] = [];
   for (const [tag] of html.matchAll(/<(?:a|link|script|img)\s[^>]*>/gi)) {
     const kind = /^<img/i.test(tag) ? "image" : "link";
-    // Разбираются только атрибуты в двойных кавычках: VitePress всегда выводит их так.
+    // Разбираются только атрибуты в двойных кавычках: VitePress всегда выводит их так
     const attr = kind === "image" || /^<script/i.test(tag) ? "src" : "href";
     const value = new RegExp(`\\s${attr}="([^"]*)"`, "i").exec(tag)?.[1];
     if (value !== undefined) refs.push({ kind, value: unescapeHtml(value) });
@@ -99,8 +98,33 @@ export function checkSite(dist: string, base: string): string[] {
   return problems;
 }
 
+export function checkLanding(dist: string): string[] {
+  const expected = ["index.html", "rk-questions/index.html"];
+  const pages = htmlPages(dist);
+  const problems: string[] = [];
+  for (const page of expected) {
+    if (!pages.includes(page)) problems.push(`${page}: нет обязательной страницы`);
+  }
+  for (const page of pages) {
+    if (!expected.includes(page)) problems.push(`${page}: лишняя страница`);
+  }
+  if (pages.includes("index.html")) {
+    const repository = "https://github.com/TP-Prepare/technopark-guidelines";
+    const html = readFileSync(join(dist, "index.html"), "utf8");
+    let hasRepositoryLink = false;
+    for (const [tag] of html.matchAll(/<a\s[^>]*>/gi)) {
+      if (unescapeHtml(/\shref="([^"]*)"/i.exec(tag)?.[1] ?? "") === repository) {
+        hasRepositoryLink = true;
+        break;
+      }
+    }
+    if (!hasRepositoryLink) problems.push(`index.html: нет ссылки на ${repository}`);
+  }
+  return problems;
+}
+
 function main(): number {
-  const problems = checkSite(SITE_DIST, SITE_BASE);
+  const problems = [...checkLanding(SITE_DIST), ...checkSite(SITE_DIST, SITE_BASE)];
   if (problems.length > 0) {
     console.error(problems.join("\n"));
     return 1;

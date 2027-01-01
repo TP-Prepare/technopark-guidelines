@@ -1,38 +1,3 @@
-.vp-doc details {
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 16px;
-  background-color: var(--vp-custom-block-details-bg);
-  margin: 16px 0;
-}
-
-.vp-doc summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.dark .vp-doc img {
-  background: #fff;
-  padding: 8px;
-  border-radius: 8px;
-}
-
-.medium-zoom-overlay,
-.medium-zoom-image--opened {
-  z-index: 100;
-}
-
-/* Схемы Mermaid (обёртка vitepress-plugin-mermaid): натуральный размер, прокрутка внутри блока. */
-.vp-doc .mermaid {
-  overflow-x: auto;
-  margin: 16px 0;
-}
-.vp-doc .mermaid svg {
-  display: block;
-  margin: 0 auto;
-  max-width: none;
-}
-
 .rk-questions .vp-doc ol {
   padding-inline-start: 2em;
   overflow-wrap: anywhere;

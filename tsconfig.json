@@ -11,7 +11,7 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
-    "types": ["bun"]
+    "types": ["bun", "vite/client"]
   },
-  "include": ["scripts/**/*.ts", ".vitepress/*.ts", ".vitepress/*.mts"]
+  "include": ["scripts/**/*.ts", ".vitepress/**/*.ts", ".vitepress/**/*.mts"]
 }
