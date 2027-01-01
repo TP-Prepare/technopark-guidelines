@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, test } from "bun:test";
-import { checkLinks, extractLinks, githubSlug, headingAnchors, markdownFiles } from "./check-links.ts";
+import { checkLinks, extractLinks, headingAnchors } from "./check-links.ts";
+import { githubSlug } from "./slug.ts";
 
 test("githubSlug: cyrillic and punctuation", () => {
   expect(githubSlug("Почему SameSite мало?")).toBe("почему-samesite-мало");
@@ -45,20 +46,39 @@ test("githubSlug: emphasis markers stripped, snake_case kept", () => {
   expect(githubSlug("Кука `__Host-csrf`")).toBe("кука-__host-csrf");
 });
 
-test("markdownFiles: README/CLAUDE, rk* and tools/*.md, excludes fixtures, tool dirs and tools subfolders", () => {
-  const root = mkdtempSync(join(tmpdir(), "mdfiles-"));
+test("checkLinks: README anchor resolves and missing question anchor is reported", async () => {
+  const files = ["README.md", "rk-questions/README.md"];
+  const pages = ["[РК](rk-questions/README.md#рк1)", "## РК1\n[РК](#рк2)"];
+  expect(await checkLinks(files, async (p) => pages[files.indexOf(p)]!, (p) => files.includes(p)))
+    .toEqual(["rk-questions/README.md:2 broken link #рк2"]);
+});
+
+test("links CLI: checks only README and questions, not unrelated Markdown", () => {
+  const root = mkdtempSync(join(tmpdir(), "landing-links-"));
   try {
-    for (const f of ["README.md", "rk1/a.md", "rk1/sub/b.md", "scripts/fixtures/x.md", "docs/y.md", "node_modules/z.md", ".claude/w.md", "tools/README.md", "tools/cookie-viewer.md", "tools/cookie-viewer/src/n.md"]) {
-      mkdirSync(dirname(join(root, f)), { recursive: true });
-      writeFileSync(join(root, f), "# x\n");
+    const pages = {
+      "README.md": "[РК](rk-questions/README.md#рк1)",
+      "rk-questions/README.md": "## РК1\n",
+      "rk1/unrelated.md": "[нет](missing.md)",
+    };
+    for (const [file, markdown] of Object.entries(pages)) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), markdown);
     }
-    expect(markdownFiles(root)).toEqual(["README.md", "rk1/a.md", "rk1/sub/b.md", "tools/README.md", "tools/cookie-viewer.md"]);
+    const result = Bun.spawnSync([process.execPath, join(import.meta.dir, "check-links.ts")], {
+      cwd: root,
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    expect(result.stderr.toString()).toBe("");
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.toString()).toBe("links ok: 2 files\n");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
 test("checkLinks: site-absolute links are skipped (verified on the built site)", async () => {
-  const problems = await checkLinks(["a.md"], async () => "[zip](/cookie-viewer.zip) [x](missing.md)\n", () => false);
+  const problems = await checkLinks(["a.md"], async () => "[главная](/technopark-guidelines/) [x](missing.md)\n", () => false);
   expect(problems).toEqual(["a.md:1 broken link missing.md"]);
 });
