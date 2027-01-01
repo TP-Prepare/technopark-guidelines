@@ -32,3 +32,24 @@
   margin: 0 auto;
   max-width: none;
 }
+
+.rk-questions .vp-doc ol {
+  padding-inline-start: 2em;
+  overflow-wrap: anywhere;
+}
+
+.rk-questions .vp-doc ol > li::marker {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-questions .vp-doc ol > li + li {
+  margin-top: 24px;
+}
+
+/* В списках с примерами кода Markdown оборачивает текст вопросов в абзацы */
+.rk-questions .vp-doc ol li > p {
+  margin: 0;
+  line-height: inherit;
+}
