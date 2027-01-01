@@ -17,9 +17,15 @@ export interface Rk {
 
 export const rks: Rk[] = [
   {
+    dir: 'rk-questions',
+    title: 'Вопросы к РК',
+    nav: 'Вопросы к РК',
+    pages: ['README'],
+  },
+  {
     dir: 'rk1',
     title: 'РК1. Аутентификация, сессия и доступ к данным',
-    nav: 'РК1',
+    nav: 'Авторизация (РК1)',
     pages: [
       { page: 'README', text: 'Обзор' },
       'basics',
@@ -38,47 +44,6 @@ export const rks: Rk[] = [
       'pitfalls',
       'checklist',
       'questions',
-      {
-        text: 'Подготовка по фронтенду',
-        link: 'README#подготовка-по-темам',
-        items: ['frontend-js', 'frontend-security', 'project-choices'],
-      },
-    ],
-  },
-  {
-    dir: 'rk2',
-    title: 'Подготовка к РК2',
-    nav: 'РК2',
-    pages: [
-      { page: 'README', text: 'Обзор' },
-      'architecture',
-      'css',
-      'loading',
-      'storage',
-      'frontops',
-      'backend',
-    ],
-  },
-  {
-    dir: 'rk3',
-    title: 'Подготовка к РК3',
-    nav: 'РК3',
-    pages: [
-      { page: 'README', text: 'Обзор' },
-      'components',
-      'runtime',
-      'delivery',
-    ],
-  },
-  {
-    dir: 'rk4',
-    title: 'Подготовка к РК4',
-    nav: 'РК4',
-    pages: [
-      { page: 'README', text: 'Обзор' },
-      'compression',
-      'caching',
-      'practice',
     ],
   },
   {
