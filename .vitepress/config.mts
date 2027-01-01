@@ -24,7 +24,7 @@ function readmeLinks(md: MarkdownRenderer): void {
 
 export default withMermaid(defineConfig({
   lang: 'ru-RU',
-  title: 'Гайдлайны Технопарка',
+  title: 'Технопарк',
   base: SITE_BASE,
   cleanUrls: true,
   srcExclude: [
@@ -52,7 +52,7 @@ export default withMermaid(defineConfig({
   // Настройки читаемости: сообщения не сжимаются под ширину колонки, длинные переносятся.
   mermaid: { securityLevel: 'strict', sequence: { wrap: true, useMaxWidth: false } },
   themeConfig: {
-    nav: navItems(rks),
+    nav: navItems(rks.filter(({ dir }) => dir === 'rk-questions')),
     sidebar: sidebars(rks, '.'),
     outline: { level: [2, 3], label: 'На этой странице' },
     docFooter: { prev: 'Предыдущая страница', next: 'Следующая страница' },
@@ -68,30 +68,6 @@ export default withMermaid(defineConfig({
       quote: 'Такой страницы нет — возможно, её переименовали.',
       linkLabel: 'Перейти на главную',
       linkText: 'На главную',
-    },
-    search: {
-      provider: 'local',
-      options: {
-        translations: {
-          // В VitePress 1.6.4 подсказка в поле ввода — тот же buttonText, отдельного ключа нет.
-          button: { buttonText: 'Поиск', buttonAriaLabel: 'Найти в гайдлайнах' },
-          modal: {
-            displayDetails: 'Показать подробности',
-            resetButtonTitle: 'Сбросить',
-            backButtonTitle: 'Закрыть поиск',
-            noResultsText: 'Ничего не найдено по запросу',
-            footer: {
-              selectText: 'выбрать',
-              selectKeyAriaLabel: 'Enter',
-              navigateText: 'перейти',
-              navigateUpKeyAriaLabel: 'Стрелка вверх',
-              navigateDownKeyAriaLabel: 'Стрелка вниз',
-              closeText: 'закрыть',
-              closeKeyAriaLabel: 'Escape',
-            },
-          },
-        },
-      },
     },
   },
 }));
